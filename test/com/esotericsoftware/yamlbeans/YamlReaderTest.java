@@ -25,11 +25,26 @@ import java.util.Map;
 
 
 import com.esotericsoftware.yamlbeans.YamlReader.YamlReaderException;
+import com.esotericsoftware.yamlbeans.tokenizer.Tokenizer.TokenizerException;
 
 import junit.framework.TestCase;
 
 /** @author <a href="mailto:misc@n4te.com">Nathan Sweet</a> */
 public class YamlReaderTest extends TestCase {
+	public void testPlainValueAtKeyIndent () throws Exception {
+		try {
+			new YamlReader("main:\n  some key:\n  any text here").read();
+			fail("A plain value must be indented further than its key.");
+		} catch (YamlException expected) {
+			assertTrue(expected.getCause() instanceof TokenizerException);
+		}
+
+		Map root = (Map)new YamlReader("main:\n  some key:\n    any text here\n  other: value").read();
+		Map main = (Map)root.get("main");
+		assertEquals("any text here", main.get("some key"));
+		assertEquals("value", main.get("other"));
+	}
+
 	public void testSimpleFields () throws Exception {
 		Test test = read( //
 		"stringValue: moo\ufec9moo\n" + //

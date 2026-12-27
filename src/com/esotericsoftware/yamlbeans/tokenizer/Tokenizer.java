@@ -517,9 +517,13 @@ public class Tokenizer {
 	}
 
 	private Token fetchPlain () {
+		// At the current block indentation a plain scalar must start a key, not a value.
+		boolean keyRequired = flowLevel == 0 && allowSimpleKey && column == indent;
 		savePossibleSimpleKey();
 		allowSimpleKey = false;
 		Token tok = scanPlain();
+		if (keyRequired && peek() != ':')
+			throw new TokenizerException("Expected ':' after a mapping key. Indent a plain value further than its key.");
 		tokens.add(tok);
 		return tok;
 	}
